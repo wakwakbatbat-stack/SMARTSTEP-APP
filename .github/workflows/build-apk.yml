@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       # المستودع فيه كود Dart فقط (lib/, pubspec.yaml) بدون مجلدات المنصات (android/ios)،
       # عشان تتولد دايمًا بأحدث إصدار متوافق مع نسخة Flutter اللي الـ Action بتثبتها.
@@ -34,6 +34,35 @@ jobs:
           cp -r lib scaffold_project/lib
           cp pubspec.yaml scaffold_project/pubspec.yaml
           if [ -d assets ]; then cp -r assets scaffold_project/assets; fi
+
+      # إيقاف فحوصات lint-vital عشان في باجات معروفة منها بتكسر بناء الريليز
+      # (NoSuchMethodError جوا lint نفسه) مع بعض المكتبات زي image_picker،
+      # وده فحص غير ضروري لبناء APK عادي.
+      - name: Disable Android lint-vital checks
+        run: |
+          if [ -f scaffold_project/android/build.gradle.kts ]; then
+            cat >> scaffold_project/android/build.gradle.kts <<'EOF'
+
+allprojects {
+    tasks.whenTaskAdded {
+        if (name.contains("lintVital")) {
+            enabled = false
+        }
+    }
+}
+EOF
+          else
+            cat >> scaffold_project/android/build.gradle <<'EOF'
+
+allprojects {
+    tasks.whenTaskAdded { task ->
+        if (task.name.contains("lintVital")) {
+            task.enabled = false
+        }
+    }
+}
+EOF
+          fi
 
       - name: Get dependencies
         working-directory: scaffold_project
