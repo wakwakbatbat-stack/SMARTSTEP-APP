@@ -1,0 +1,53 @@
+name: smartstep_staff
+description: تطبيق الموظفين لنظام SmartStep لإدارة العقارات
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # شبكة واتصال بالـ API
+  dio: ^5.4.3+1
+
+  # إدارة الحالة
+  provider: ^6.1.2
+
+  # التنقل بين الشاشات
+  go_router: ^14.2.0
+
+  # تخزين آمن للتوكن
+  flutter_secure_storage: ^9.2.2
+
+  # تخزين بسيط لتفضيلات (اللغة، آخر مستخدم...)
+  shared_preferences: ^2.2.3
+
+  # تنسيق التاريخ والأرقام
+  intl: ^0.19.0
+
+  # عرض الصور من الإنترنت مع كاش
+  cached_network_image: ^3.3.1
+
+  # اختيار صور (صورة البروفايل، صور الصيانة/النظافة)
+  image_picker: ^1.1.2
+
+  # أيقونات
+  cupertino_icons: ^1.0.8
+
+  # Pull to refresh / حالات فارغة
+  flutter_svg: ^2.0.10+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

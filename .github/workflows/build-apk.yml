@@ -1,0 +1,51 @@
+name: Build Android APK
+
+# بيشتغل تلقائي مع كل push على main، وممكن كمان تشغله يدوي من تبويب Actions (Run workflow)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # المستودع فيه كود Dart فقط (lib/, pubspec.yaml) بدون مجلدات المنصات (android/ios)،
+      # عشان تتولد دايمًا بأحدث إصدار متوافق مع نسخة Flutter اللي الـ Action بتثبتها.
+      # هنا بنعمل مشروع فلاتر كامل في مجلد مؤقت، وبعدين ننسخ عليه كود المشروع الحقيقي.
+      - name: Scaffold Flutter project (android platform files)
+        run: |
+          flutter create --platforms=android --org com.smartstep scaffold_project
+          rm -rf scaffold_project/lib
+          cp -r lib scaffold_project/lib
+          cp pubspec.yaml scaffold_project/pubspec.yaml
+          if [ -d assets ]; then cp -r assets scaffold_project/assets; fi
+
+      - name: Get dependencies
+        working-directory: scaffold_project
+        run: flutter pub get
+
+      - name: Build APK (release)
+        working-directory: scaffold_project
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartstep-staff-apk
+          path: scaffold_project/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
