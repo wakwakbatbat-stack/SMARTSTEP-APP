@@ -41,27 +41,9 @@ jobs:
       - name: Disable Android lint-vital checks
         run: |
           if [ -f scaffold_project/android/build.gradle.kts ]; then
-            cat >> scaffold_project/android/build.gradle.kts <<'EOF'
-
-allprojects {
-    tasks.whenTaskAdded {
-        if (name.contains("lintVital")) {
-            enabled = false
-        }
-    }
-}
-EOF
+            printf '%s\n' '' 'allprojects {' '    tasks.whenTaskAdded {' '        if (name.contains("lintVital")) {' '            enabled = false' '        }' '    }' '}' >> scaffold_project/android/build.gradle.kts
           else
-            cat >> scaffold_project/android/build.gradle <<'EOF'
-
-allprojects {
-    tasks.whenTaskAdded { task ->
-        if (task.name.contains("lintVital")) {
-            task.enabled = false
-        }
-    }
-}
-EOF
+            printf '%s\n' '' 'allprojects {' '    tasks.whenTaskAdded { task ->' '        if (task.name.contains("lintVital")) {' '            task.enabled = false' '        }' '    }' '}' >> scaffold_project/android/build.gradle
           fi
 
       - name: Get dependencies
