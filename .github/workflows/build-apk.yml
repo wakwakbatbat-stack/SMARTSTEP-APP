@@ -35,6 +35,19 @@ jobs:
           cp pubspec.yaml scaffold_project/pubspec.yaml
           if [ -d assets ]; then cp -r assets scaffold_project/assets; fi
 
+      # تأكيد وجود صلاحية الإنترنت في AndroidManifest (احتياط، مش المفروض تكون
+      # ناقصة من القالب الافتراضي، بس التأكد منها رخيص ومهم للتشخيص).
+      - name: Ensure INTERNET permission in manifest
+        run: |
+          MANIFEST=scaffold_project/android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+            sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' "$MANIFEST" 2>/dev/null || true
+            sed -i '0,/<application/s##<uses-permission android:name="android.permission.INTERNET"\/>\n    <application#' "$MANIFEST"
+            echo "INTERNET permission was missing — added it."
+          else
+            echo "INTERNET permission already present."
+          fi
+
       # إيقاف فحوصات lint-vital عشان في باجات معروفة منها بتكسر بناء الريليز
       # (NoSuchMethodError جوا lint نفسه) مع بعض المكتبات زي image_picker،
       # وده فحص غير ضروري لبناء APK عادي.

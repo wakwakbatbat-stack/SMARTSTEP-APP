@@ -40,9 +40,16 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await TokenStorage.instance.readToken();
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
+          // لو قراءة التخزين الآمن فشلت لأي سبب (مشكلة في Keystore الجهاز مثلاً)،
+          // لازم الطلب يكمل من غير توكن بدل ما يفشل بالكامل برسالة "تعذر الاتصال"
+          // المضللة اللي مالهاش علاقة بالسيرفر أصلاً.
+          try {
+            final token = await TokenStorage.instance.readToken();
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+          } catch (_) {
+            // تجاهل: الطلب هيكمل من غير توكن (هيتعامل كطلب مستخدم غير مسجل دخول)
           }
           return handler.next(options);
         },
@@ -68,7 +75,12 @@ class ApiClient {
     final response = error.response;
 
     if (response == null) {
-      return ApiException('تعذّر الاتصال بالسيرفر. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');
+      // ملحوظة تشخيصية مؤقتة: بنضيف نوع الخطأ الحقيقي من Dio في آخر الرسالة
+      // عشان نقدر نشخّص السبب الدقيق بدل ما كل الأخطاء تبان بنفس الرسالة العامة.
+      return ApiException(
+        'تعذّر الاتصال بالسيرفر. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.\n'
+        '(diag: ${error.type} — ${error.error ?? error.message})',
+      );
     }
 
     final data = response.data;
