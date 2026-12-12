@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_theme.dart';
 import 'auth_provider.dart';
 
@@ -15,6 +16,24 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailOrPhoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberedCredentials();
+  }
+
+  Future<void> _loadRememberedCredentials() async {
+    final saved = await TokenStorage.instance.readRememberedCredentials();
+    if (saved != null && mounted) {
+      setState(() {
+        _emailOrPhoneController.text = saved.emailOrPhone;
+        _passwordController.text = saved.password;
+        _rememberMe = true;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -26,11 +45,19 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
-    final success = await auth.login(
-      _emailOrPhoneController.text.trim(),
-      _passwordController.text,
-    );
-    if (!success && mounted) {
+    final emailOrPhone = _emailOrPhoneController.text.trim();
+    final password = _passwordController.text;
+    final success = await auth.login(emailOrPhone, password);
+
+    if (success) {
+      // "تذكرني": لو مفعّلة بنحفظ بيانات الدخول مشفّرة عشان الموظف ما يضطرش
+      // يكتبها تاني لو اتسجل خروج أو الجلسة انتهت. لو مش مفعّلة بنمسح أي بيانات قديمة محفوظة.
+      if (_rememberMe) {
+        await TokenStorage.instance.saveRememberedCredentials(emailOrPhone, password);
+      } else {
+        await TokenStorage.instance.clearRememberedCredentials();
+      }
+    } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.lastError ?? 'تعذّر تسجيل الدخول'), backgroundColor: AppColors.danger),
       );
@@ -102,7 +129,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     validator: (v) => (v == null || v.isEmpty) ? 'الحقل مطلوب' : null,
                     onFieldSubmitted: (_) => _submit(),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Checkbox(
+                        value: _rememberMe,
+                        onChanged: (v) => setState(() => _rememberMe = v ?? true),
+                      ),
+                      const Text('تذكرني'),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
                   ElevatedButton(
                     onPressed: auth.isLoading ? null : _submit,
                     child: auth.isLoading
