@@ -35,6 +35,12 @@ jobs:
           cp pubspec.yaml scaffold_project/pubspec.yaml
           if [ -d assets ]; then cp -r assets scaffold_project/assets; fi
 
+      # اسم التطبيق اللي بيظهر تحت الأيقونة في الموبايل، وفي شاشة التثبيت
+      - name: Set app display name
+        run: |
+          MANIFEST=scaffold_project/android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="SmartStep"/' "$MANIFEST"
+
       # تأكيد وجود صلاحية الإنترنت في AndroidManifest (احتياط، مش المفروض تكون
       # ناقصة من القالب الافتراضي، بس التأكد منها رخيص ومهم للتشخيص).
       - name: Ensure INTERNET permission in manifest

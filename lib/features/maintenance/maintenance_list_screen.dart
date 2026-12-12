@@ -27,7 +27,7 @@ class _MaintenanceListScreenState extends State<MaintenanceListScreen>
     super.initState();
     final user = context.read<AuthProvider>().user!;
     final tabs = <String>[];
-    if (user.canSuperviseMaintenance) tabs.add('all');
+    if (user.isSuperAdmin || user.canSuperviseMaintenance) tabs.add('all');
     if (user.isTechnician) tabs.add('technician');
     tabs.add('mine');
     _tabs = tabs;

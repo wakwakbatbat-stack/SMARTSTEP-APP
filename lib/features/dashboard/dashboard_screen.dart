@@ -27,7 +27,8 @@ final _modules = <_Module>[
     icon: Icons.build_outlined,
     color: AppColors.primary,
     route: '/maintenance',
-    visibleFor: (u) => u.isTechnician ||
+    visibleFor: (u) => u.isSuperAdmin ||
+        u.isTechnician ||
         u.canSuperviseMaintenance ||
         u.hasAnyOf(const ['view maintenance requests', 'create maintenance requests', 'edit maintenance requests']),
   ),
@@ -79,7 +80,10 @@ final _modules = <_Module>[
     icon: Icons.insights_outlined,
     color: const Color(0xFFEA580C),
     route: '/technician-performance',
-    visibleFor: (u) => u.isTechnician || u.canSuperviseMaintenance,
+    // isTechnician وcanSuperviseMaintenance جايين من Gate في السيرفر (abilities)
+    // مش من قائمة الصلاحيات نفسها، فمابيتفحصوش تلقائي من خلال can()/hasAnyOf() —
+    // لازم نضيف isSuperAdmin هنا صراحة عشان السوبر أدمن يشوف القسم ده برضه.
+    visibleFor: (u) => u.isSuperAdmin || u.isTechnician || u.canSuperviseMaintenance,
   ),
 ];
 
