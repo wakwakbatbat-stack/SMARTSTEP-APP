@@ -169,26 +169,36 @@ class _ModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push(module.route),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: module.color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(12),
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: softShadow(),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => context.push(module.route),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.chipBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(module.icon, color: AppColors.chipText, size: 24),
                 ),
-                child: Icon(module.icon, color: module.color, size: 26),
-              ),
-              const SizedBox(height: 12),
-              Text(module.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-            ],
+                const SizedBox(height: 12),
+                Text(module.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.ink)),
+              ],
+            ),
           ),
         ),
       ),
