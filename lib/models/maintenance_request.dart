@@ -10,6 +10,7 @@ class MaintenanceRequest {
   final String? description;
   final String? subSpecialty;
   final String? technicianName;
+  final String? creatorName;
   final DateTime? createdAt;
 
   MaintenanceRequest({
@@ -21,6 +22,7 @@ class MaintenanceRequest {
     this.description,
     this.subSpecialty,
     this.technicianName,
+    this.creatorName,
     this.createdAt,
   });
 
@@ -29,6 +31,7 @@ class MaintenanceRequest {
     final building = json['building'] as Map? ?? (unit?['building'] as Map?);
     final technician = json['technician'] as Map?;
     final specialty = json['specialty'] as Map?;
+    final creator = json['creator'] as Map?;
 
     return MaintenanceRequest(
       id: json['id'] as int,
@@ -39,6 +42,7 @@ class MaintenanceRequest {
       description: (json['description'] ?? json['notes'])?.toString(),
       subSpecialty: (specialty?['name'] ?? specialty?['main_specialty'] ?? json['sub_specialty'])?.toString(),
       technicianName: (technician?['name'] ?? json['technician_name'])?.toString(),
+      creatorName: (creator?['name'] ?? json['creator_name'])?.toString(),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );
   }

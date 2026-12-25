@@ -72,6 +72,7 @@ class _MaintenanceDetailScreenState extends State<MaintenanceDetailScreen> {
               _InfoTile(label: 'المبنى', value: request.buildingName ?? '—'),
               _InfoTile(label: 'التخصص', value: request.subSpecialty ?? '—'),
               _InfoTile(label: 'الفني المعيّن', value: request.technicianName ?? 'لم يُعيّن بعد'),
+              _InfoTile(label: 'مقدّم الطلب', value: request.creatorName ?? '—'),
               _InfoTile(label: 'الحالة الحالية', value: request.statusLabel),
               if (request.description != null && request.description!.isNotEmpty) ...[
                 const SizedBox(height: 8),
