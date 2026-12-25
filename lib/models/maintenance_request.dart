@@ -1,8 +1,6 @@
-/// ⚠️ ملاحظة مهمة: شكل الحقول هنا مبني على التسمية الشائعة في باقي النظام
-/// (status / priority / unit / building / sub_specialty / technician) لكن لم يتم
-/// تأكيده على استجابة فعلية من MaintenanceRequestController::mine()/show() في
-/// هذه الجلسة. قبل الاعتماد النهائي، نفّذ طلب فعلي للـ API وقارن أسماء الحقول هنا
-/// بالـ JSON الراجع فعليًا، وعدّل fromJson لو فيه فرق — ده المكان الوحيد المطلوب تعديله.
+/// تم تأكيد شكل الحقول من استجابة حقيقية لـ GET /mobile/maintenance-requests/supervisor
+/// (الوحدة في unit.number، المبنى في building.name، التخصص في specialty.name،
+/// الفني في technician.name، priority مش موجود فعليًا في الاستجابة الحالية).
 class MaintenanceRequest {
   final int id;
   final String? unitNumber;
@@ -30,18 +28,16 @@ class MaintenanceRequest {
     final unit = json['unit'] as Map?;
     final building = json['building'] as Map? ?? (unit?['building'] as Map?);
     final technician = json['technician'] as Map?;
+    final specialty = json['specialty'] as Map?;
 
     return MaintenanceRequest(
       id: json['id'] as int,
-      unitNumber: (unit?['unit_number'] ?? json['unit_number'])?.toString(),
-      buildingName: (building?['name'] ?? json['building_name'])?.toString(),
+      unitNumber: (unit?['number'] ?? unit?['unit_number'] ?? json['unit_number'])?.toString(),
+      buildingName: (building?['name'] ?? unit?['building_name'] ?? json['building_name'])?.toString(),
       status: json['status']?.toString(),
       priority: json['priority']?.toString(),
       description: (json['description'] ?? json['notes'])?.toString(),
-      subSpecialty: (json['sub_specialty'] is Map
-              ? (json['sub_specialty'] as Map)['name']
-              : json['sub_specialty'])
-          ?.toString(),
+      subSpecialty: (specialty?['name'] ?? specialty?['main_specialty'] ?? json['sub_specialty'])?.toString(),
       technicianName: (technician?['name'] ?? json['technician_name'])?.toString(),
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
     );

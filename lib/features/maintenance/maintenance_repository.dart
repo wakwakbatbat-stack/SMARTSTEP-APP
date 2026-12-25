@@ -16,13 +16,28 @@ class MaintenanceRepository {
   Future<List<MaintenanceRequest>> _fetchList(String path) async {
     try {
       final response = await _dio.get(path);
-      final data = response.data;
-      // بعض الـ endpoints في لارافيل بترجع pagination ({"data": [...]}), والبعض بيرجع مصفوفة مباشرة.
-      final list = (data is Map && data['data'] is List) ? data['data'] as List : (data as List);
+      final list = _extractList(response.data);
       return list.map((e) => MaintenanceRequest.fromJson(e as Map<String, dynamic>)).toList();
     } on DioException catch (e) {
       throw ApiClient.instance.mapError(e);
     }
+  }
+
+  /// استجابات هذا النظام بتيجي بأشكال مختلفة حسب الـ endpoint:
+  /// - مصفوفة مباشرة: [ ... ]
+  /// - pagination مباشر: {"data": [ ... ]}
+  /// - ملفوف داخل success wrapper (زي /maintenance-requests/supervisor):
+  ///   {"success": true, "data": {"data": [ ... ], "meta": {...}, "links": {...}}}
+  /// الدالة دي بتتعامل مع الثلاث حالات بدل ما تفترض شكل واحد بس (ده السبب اللي كان
+  /// بيكسر تبويب "كل الطلبات" لأي حد بيستخدم endpoint الـ supervisor).
+  List<dynamic> _extractList(dynamic data) {
+    if (data is List) return data;
+    if (data is Map) {
+      final inner = data['data'];
+      if (inner is List) return inner;
+      if (inner is Map && inner['data'] is List) return inner['data'] as List;
+    }
+    return const [];
   }
 
   Future<MaintenanceRequest> fetchDetail(int id) async {
